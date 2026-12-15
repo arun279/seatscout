@@ -30,6 +30,8 @@ const stub = (answer: Answer = "read") => {
   };
   const source: Source = {
     theatersNear: (area) => reply([], "theatersNear", area),
+    upcoming: () => reply([], "upcoming"),
+    datesFor: (movie, area) => reply([], "datesFor", movie.calendar, area),
     moviesAt: (theater, date) => reply([], "moviesAt", theater, date),
     showtimesFor: (movie, date, area) =>
       reply(EMPTY, "showtimesFor", movie, date, area),
@@ -41,6 +43,8 @@ const stub = (answer: Answer = "read") => {
 const everyRoute = (source: Source) =>
   Promise.all([
     source.theatersNear("75006"),
+    source.upcoming(),
+    source.datesFor({ id: "1", title: "Akira", calendar: "akira-1" }, "75006"),
     source.moviesAt("5902", "2026-09-20"),
     source.showtimesFor("245893", "2026-09-20", "75006"),
     source.seatsFor("562185322"),
@@ -65,11 +69,15 @@ describe("the cooldown after the Source refuses", () => {
     expect(readings).toEqual([
       answered("read", []),
       answered("read", []),
+      answered("read", []),
+      answered("read", []),
       answered("read", EMPTY),
       answered("read", []),
     ]);
     expect(asked).toEqual([
       ["theatersNear", "75006"],
+      ["upcoming"],
+      ["datesFor", "akira-1", "75006"],
       ["moviesAt", "5902", "2026-09-20"],
       ["showtimesFor", "245893", "2026-09-20", "75006"],
       ["seatsFor", "562185322"],
@@ -109,7 +117,7 @@ describe("the cooldown after the Source refuses", () => {
     const readings = await everyRoute(cooldown.guarded(source));
 
     expect(readings).toEqual(
-      Array(4).fill({
+      Array(6).fill({
         ok: false,
         reason: "refused",
         fetchedAt: AT + LASTS - 1,

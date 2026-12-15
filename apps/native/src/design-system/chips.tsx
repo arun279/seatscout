@@ -29,7 +29,7 @@ export interface ChipsProps<Named extends string> {
 interface Choice<Value> {
   readonly key: string;
   readonly text: string;
-  readonly sub: string;
+  readonly sub?: string;
   readonly value: Value;
 }
 
@@ -109,6 +109,7 @@ const Face = ({ on, text, sub, role, state, onPress }: FaceProps) => {
       accessibilityLabel={sub === undefined ? text : `${text}, ${sub}`}
       accessibilityRole={role}
       accessibilityState={state}
+      aria-checked={state.checked}
       onPress={felt(onPress)}
       style={[
         styles.chip,

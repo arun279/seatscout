@@ -16,6 +16,7 @@ export {
   type Theater,
   type TheaterId,
   type TicketingUrl,
+  type UpcomingMovie,
 } from "@seatscout/core";
 export type { Auditorium, PlacedGroup } from "./auditorium.js";
 export type { Day } from "./days.js";

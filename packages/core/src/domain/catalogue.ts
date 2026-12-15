@@ -92,6 +92,10 @@ export interface Movie {
   readonly title: string;
 }
 
+export interface UpcomingMovie extends Movie {
+  readonly calendar: string;
+}
+
 export interface Presentation {
   readonly movie: MovieId;
   readonly theater: Theater;

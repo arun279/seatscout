@@ -1,6 +1,7 @@
-import type { SeatProfile, SeatScout } from "@seatscout/client";
+import type { Movie, SeatProfile, SeatScout } from "@seatscout/client";
 import type { RawTerms, Term, Terms } from "@seatscout/view-logic";
 import {
+  advanceFilters,
   ASKING,
   chosenFrom,
   costOf,
@@ -8,6 +9,8 @@ import {
   ledeOf,
   nextOf,
   nextStepOf,
+  offeredFor,
+  type ProgrammeState,
   programmeNear,
   termsOf,
   titleOf,
@@ -20,10 +23,11 @@ import {
 } from "react";
 import type { TextInput } from "react-native";
 import { StyleSheet } from "react-native";
-import { Velvet } from "../design-system/button.js";
+import { Ghost, Velvet } from "../design-system/button.js";
 import { focusOn } from "../design-system/field.js";
 import { Sheet } from "../design-system/sheet.js";
 import { Type } from "../design-system/type.js";
+import { Advance } from "./advance.js";
 import { Editor } from "./editors.js";
 
 export interface AskProps {
@@ -42,6 +46,51 @@ const styles = StyleSheet.create({
 
 const areaOf = ({ area = "" }: Terms) => area.trim() || undefined;
 
+const currentTitle = (films: readonly Movie[], terms: Terms) =>
+  titleOf(films, terms.movie) ?? terms.movie ?? "";
+
+const Actions = ({
+  asked,
+  playing,
+  film,
+  onAdvance,
+  onStep,
+}: {
+  readonly asked: Terms;
+  readonly playing: ProgrammeState;
+  readonly film: string;
+  readonly onAdvance: (() => void) | undefined;
+  readonly onStep: () => void;
+}) => {
+  const lede = ledeOf(asked);
+  if (
+    onAdvance &&
+    !asked.movie &&
+    film.trim() &&
+    playing.phase === "read" &&
+    offeredFor(film, playing.movies).length === 0
+  )
+    return (
+      <>
+        <Type set="sentenceDock" tone="silverDim">
+          No match on this date. Check upcoming films.
+        </Type>
+        <Velvet label="Advance tickets" onPress={onAdvance} />
+      </>
+    );
+  return (
+    <>
+      {lede !== undefined && (
+        <Type set="sentenceDock" tone="silverDim">
+          {lede}
+        </Type>
+      )}
+      <Velvet label={nextStepOf(asked)} onPress={onStep} />
+      {onAdvance && <Ghost label="Advance tickets" onPress={onAdvance} />}
+    </>
+  );
+};
+
 export const Ask = ({
   seatscout,
   terms,
@@ -51,7 +100,9 @@ export const Ask = ({
   onKeep,
   onFind,
 }: AskProps): ReactElement => {
-  const [editing, setEditing] = useState(focus ?? nextOf(terms) ?? "area");
+  const [editing, setEditing] = useState(
+    () => focus ?? nextOf(terms) ?? "area",
+  );
   const [draft, setDraft] = useState(terms);
   const [profile, setProfile] = useState(chosen);
   const [held, setHeld] = useState(() =>
@@ -59,13 +110,13 @@ export const Ask = ({
   );
   const playing = useSyncExternalStore(held.subscribe, held.snapshot);
   const [typed, setTyped] = useState<string>();
+  const [advance, setAdvance] = useState<string>();
   const [holding, setHolding] = useState(false);
   const field = useRef<TextInput>(null);
   const films = knownFilms(playing.movies, terms);
-  const film = typed ?? titleOf(films, terms.movie) ?? terms.movie ?? "";
+  const film = typed ?? currentTitle(films, terms);
   const asked = termsOf({ ...draft, ...chosenFrom(film, films) }, today);
   const next = nextOf(asked);
-  const lede = ledeOf(asked);
   const cost = costOf(draft, today);
 
   const settle = (change: RawTerms) => {
@@ -89,19 +140,33 @@ export const Ask = ({
     }
   };
 
+  if (advance !== undefined)
+    return (
+      <Advance
+        area={advance}
+        draft={draft}
+        filters={advanceFilters(draft, playing)}
+        initial={asked.movie === undefined ? film : ""}
+        onBack={() => setAdvance(undefined)}
+        onFind={(query) => onFind(query, profile)}
+        seatscout={seatscout}
+        today={today}
+      />
+    );
+
+  const pickingFilm = editing === "movie" && held.area !== undefined;
   return (
     <Sheet
-      claimed={
-        editing === "area" || (editing === "movie" && held.area !== undefined)
-      }
+      claimed={editing === "area" || pickingFilm}
       dock={
         <>
-          {lede !== undefined && (
-            <Type set="sentenceDock" tone="silverDim">
-              {lede}
-            </Type>
-          )}
-          <Velvet label={nextStepOf(asked)} onPress={step} />
+          <Actions
+            asked={asked}
+            playing={playing}
+            film={film}
+            onAdvance={pickingFilm ? () => setAdvance(held.area) : undefined}
+            onStep={step}
+          />
           {cost !== undefined && (
             <Type
               set="sentenceSmall"

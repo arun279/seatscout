@@ -42,6 +42,8 @@ export const openCooldown = (deps: CooldownDependencies): Cooldown => {
   return {
     guarded: (source) => ({
       theatersNear: (area) => through(() => source.theatersNear(area)),
+      upcoming: () => through(source.upcoming),
+      datesFor: (movie, area) => through(() => source.datesFor(movie, area)),
       moviesAt: (theater, date) =>
         through(() => source.moviesAt(theater, date)),
       showtimesFor: (movie, date, area) =>

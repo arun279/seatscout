@@ -25,9 +25,14 @@ any of that would put a word whose meaning nobody has established in front of a 
 names an upstream anything. Four mechanisms hold that rather than describe it, two of them
 at compile time.
 
-**The operations are domain questions.** Its four operations are domain questions rather
-than upstream routes: theaters near an area, movies playing at a theater on a date, showtimes
-for a movie on a date in an area, and seats for a showtime. Discovery asks for 25 theaters,
+**The operations are domain questions.** Its six operations are domain questions rather
+than upstream routes. A search asks for Theaters near an area, Movies
+playing at a Theater on a date, Showtimes for a Movie on a date in an area, and Seats for
+a Showtime. Advance discovery also asks for upcoming Movies and the dates a Movie has
+screenings near an area. A Movie's calendar key stays separate from its listing identity.
+The calendar may include previews before release and says nothing about available Seats.
+
+Discovery asks for 25 theaters,
 which is the number the corpus capture asks for. The movies read asks for the date and no
 chain code, because the code the route survey's request carried was measured on 2026-09-04 to
 change nothing the Source answers. Every value the caller supplies is escaped before it

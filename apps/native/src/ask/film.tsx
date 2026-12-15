@@ -38,15 +38,15 @@ const styles = StyleSheet.create({
   },
 });
 
-const Suggestion = ({
+export const Suggestion = ({
   movie,
   typed,
-  onTyped,
+  onPick,
 }: {
   readonly movie: Movie;
   readonly typed: string;
-  readonly onTyped: (typed: string) => void;
-}) => {
+  readonly onPick: () => void;
+}): ReactElement => {
   const theme = useTheme();
   const [before, marked, after] = markedIn(movie.title, typed);
 
@@ -54,7 +54,7 @@ const Suggestion = ({
     <Press
       accessibilityLabel={movie.title}
       accessibilityRole="button"
-      onPress={() => onTyped(movie.title)}
+      onPress={onPick}
       style={[
         styles.suggestion,
         {
@@ -106,7 +106,11 @@ export const Film = ({
         >
           {offered.map((movie) => (
             <View key={movie.id} role="listitem">
-              <Suggestion movie={movie} onTyped={onTyped} typed={typed} />
+              <Suggestion
+                movie={movie}
+                onPick={() => onTyped(movie.title)}
+                typed={typed}
+              />
             </View>
           ))}
         </ScrollView>
