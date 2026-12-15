@@ -1,5 +1,6 @@
 import {
   auditoriumMap,
+  type Catalogue,
   type Reading,
   type Seat,
   type Showtime,
@@ -94,9 +95,10 @@ export interface SearchDependencies extends CatalogueDependencies {
   readonly cooldown: Cooldown;
 }
 
-export const openSearch = (deps: SearchDependencies) => {
-  const resolve = openCatalogue(deps);
-
+export const openSearch = (
+  deps: SearchDependencies,
+  resolve: ReturnType<typeof openCatalogue> = openCatalogue(deps),
+) => {
   return (terms: SearchTerms): Search => {
     const dates = [...terms.dates].sort();
     const byDay = openDays(dates, deps.limits.seatMapsPerStep);
@@ -215,31 +217,27 @@ export const openSearch = (deps: SearchDependencies) => {
 
     const readNext = () => readAll(byDay.next());
 
-    const listings = () =>
-      Promise.all(
-        dates.map(async (date) => ({
-          date,
-          reading: await resolve(withinDay(terms, date)),
-        })),
-      );
-
-    const unlisted = (
-      read: readonly { readonly reading: Reading<unknown> }[],
-    ) => {
-      if (
-        read.some(({ reading }) => !reading.ok && reading.reason === "refused")
-      )
-        refusedUntil = deps.cooldown.until();
-      publish("unreachable");
-      return current;
+    const listings = async () => {
+      const found = new Map<string, Catalogue>();
+      await fannedOut(dates, deps.limits.width, async (date) => {
+        if (aborted || refusedUntil !== null) return;
+        const reading = await resolve(withinDay(terms, date));
+        if (reading.ok) found.set(date, reading.payload);
+        else if (reading.reason === "refused")
+          refusedUntil = deps.cooldown.until();
+      });
+      return dates.flatMap((date) => {
+        const catalogue = found.get(date);
+        return catalogue ? [{ date, catalogue }] : [];
+      });
     };
 
     const run = async () => {
-      const read = await listings();
-      const catalogues = read.flatMap(({ date, reading }) =>
-        reading.ok ? [{ date, catalogue: reading.payload }] : [],
-      );
-      if (catalogues.length < read.length) return unlisted(read);
+      const catalogues = await listings();
+      if (!aborted && catalogues.length < dates.length) {
+        publish("unreachable");
+        return current;
+      }
       for (const { date, catalogue } of catalogues) {
         candidates +=
           catalogue.bookable.length +

@@ -8,7 +8,7 @@ import {
 import { type CachedCatalogue, isRecord, type KeyValueStore } from "./store.js";
 
 const CACHE_FOR_MS = 2 * 60 * 60 * 1000;
-const ENTRY_SHAPE = 1;
+const ENTRY_SHAPE = 2;
 
 export interface ListingTerms {
   readonly movie: string;
@@ -38,17 +38,21 @@ const keyOf = (terms: ListingTerms) =>
 
 export const openCatalogue = (deps: CatalogueDependencies) => {
   const cacheFor = deps.cacheForMs ?? CACHE_FOR_MS;
-  return async (terms: CatalogueTerms): Promise<Reading<Catalogue>> => {
+  const pending = new Map<string, Promise<Reading<Catalogue>>>();
+  const load = async (
+    terms: ListingTerms,
+    source: Source,
+  ): Promise<Reading<Catalogue>> => {
     const key = keyOf(terms);
     const held = await deps.store.read(key);
     if (isCached(held) && deps.now() - held.fetchedAt < cacheFor)
       return {
         ok: true,
-        payload: narrowed(held.catalogue, terms),
+        payload: held.catalogue,
         fetchedAt: held.fetchedAt,
         attempts: 0,
       };
-    const reading = await deps.source.showtimesFor(
+    const reading = await source.showtimesFor(
       terms.movie,
       terms.date,
       terms.area,
@@ -58,6 +62,21 @@ export const openCatalogue = (deps: CatalogueDependencies) => {
       fetchedAt: reading.fetchedAt,
       catalogue: reading.payload,
     });
-    return { ...reading, payload: narrowed(reading.payload, terms) };
+    return reading;
+  };
+
+  return async (
+    terms: CatalogueTerms,
+    source: Source = deps.source,
+  ): Promise<Reading<Catalogue>> => {
+    const key = keyOf(terms);
+    const request =
+      pending.get(key) ??
+      load(terms, source).finally(() => pending.delete(key));
+    pending.set(key, request);
+    const reading = await request;
+    return reading.ok
+      ? { ...reading, payload: narrowed(reading.payload, terms) }
+      : reading;
   };
 };

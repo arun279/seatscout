@@ -49,6 +49,10 @@ Showtimes in the captured listing were already past at capture, so roughly one c
 ten can be expected to have started. That is a Coverage outcome rather than a cache fault,
 and the phase carries those Showtimes through with their reason.
 
+If a device write fails, the phone can reclaim the catalogue and programme caches,
+including entries under old keys, and retry once. It never clears history, preferences
+or the refusal cooldown to make room.
+
 **A Seat cannot be written to the store, and that is a type error.** `KeyValueStore` is two
 operations. `read` answers `unknown`, because what a device hands back is not to be believed
 and the caller has to say what it will accept. `write` takes `Stored`, a closed union of the
@@ -65,7 +69,7 @@ sample and no clause does not build. It is the technique
 what may be written.
 
 **An entry another build wrote is not found, rather than found and tested.** The key carries
-the shape it stores, `seatscout.catalogue.v1.[...]`, so the lookup answers the question that
+the shape it stores, `seatscout.catalogue.v2.[...]`, so the lookup answers the question that
 decides: did this build write this. The alternative, a predicate that walks down into a stored
 Showtime field by field, is what this replaced. It has to be extended every time a reader
 reaches one field further, nothing reminds anyone to extend it, and the version that shipped

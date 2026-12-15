@@ -26,7 +26,7 @@ const EDITORS: readonly (readonly [Term, string, () => unknown])[] = [
   [
     "narrowing",
     "Which theaters?",
-    () => screen.queryByRole("button", { name: "IMAX" }),
+    () => screen.queryByRole("button", { name: "Recliners" }),
   ],
   ["profile", "Where you sit", () => screen.queryByLabelText("How far back")],
 ];

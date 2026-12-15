@@ -110,7 +110,7 @@ describe("the searches a device remembers", () => {
     expect(await store.read(KEY)).toEqual([TONIGHT]);
   });
 
-  it("keeps the four terms that make a search and nothing else it was asked with", async () => {
+  it("keeps seating and filter choices distinct and leaves the profile out of history", async () => {
     const store = inMemoryStore();
     const asked: RecentSearch & SearchTerms = {
       ...TONIGHT,
@@ -118,11 +118,21 @@ describe("the searches a device remembers", () => {
       accessibleSeating: true,
       profile: { ...REFERENCE, targetDepth: 0.4 },
       theaters: [],
+      formats: ["Infinity Vision"],
+      from: "16:00",
     };
-    const kept = await openRecentSearches(store).remember(asked);
-
-    expect(kept).toStrictEqual([TONIGHT]);
-    expect(await store.read(KEY)).toEqual([TONIGHT]);
+    const recent = openRecentSearches(store);
+    await recent.remember(TONIGHT);
+    await recent.remember(asked);
+    expect(await recent.remembered()).toStrictEqual([
+      {
+        ...TONIGHT,
+        accessibleSeating: true,
+        formats: ["Infinity Vision"],
+        from: "16:00",
+      },
+      TONIGHT,
+    ]);
   });
 
   it("keeps the title a film was picked by beside it, in place of the same search kept without one", async () => {

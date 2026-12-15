@@ -16,7 +16,7 @@ import { inMemoryStore, type KeyValueStore } from "./store.js";
 
 const SEAT_MAP = "/napi/seatMap/";
 const EMPTY = { bookable: [], unbookable: [], unidentified: [] };
-const EARLIER_KEY = 'seatscout.catalogue.["245893","2026-09-20","75006"]';
+const EARLIER_KEY = 'seatscout.catalogue.v1.["245893","2026-09-20","75006"]';
 const PAST_THE_FIELD_PROBE = {
   id: 561682849,
   startsAt: "2026-09-20T19:20:00-05:00",
@@ -79,7 +79,7 @@ describe("what the catalogue phase caches", () => {
     });
 
     expect(watched.written.map((entry) => entry.key)).toEqual([
-      'seatscout.catalogue.v1.["245893","2026-09-20","75006"]',
+      'seatscout.catalogue.v2.["245893","2026-09-20","75006"]',
     ]);
     expect(
       [...new Set(fieldsIn(watched.written[0]?.value))].toSorted(),

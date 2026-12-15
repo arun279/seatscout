@@ -1,6 +1,6 @@
 import type { RecentSearch, SeatScout } from "@seatscout/client";
 import { type Terms, valuesOf } from "@seatscout/view-logic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const useRemembered = (
   seatscout: SeatScout,
@@ -23,17 +23,17 @@ export const useRememberWhenSettled = (
   terms: Terms,
   settled: boolean,
 ): void => {
-  const { movie, title, area, partySize } = terms;
-  const dates = valuesOf(terms).join(" ");
-
+  const last = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (settled && movie !== undefined && area !== undefined)
-      void seatscout.recent.remember({
-        movie,
-        title,
-        dates: dates.split(" "),
-        area,
-        partySize,
-      });
-  }, [seatscout, settled, movie, title, dates, area, partySize]);
+    const { movie, area } = terms;
+    if (!settled || !movie || !area) {
+      last.current = undefined;
+      return;
+    }
+    const search = { ...terms, movie, area, dates: valuesOf(terms) };
+    const key = JSON.stringify(search);
+    if (key === last.current) return;
+    last.current = key;
+    void seatscout.recent.remember(search);
+  }, [seatscout, settled, terms]);
 };

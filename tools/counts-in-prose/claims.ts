@@ -106,12 +106,6 @@ export const CLAIMS: readonly Claim[] = [
   },
   {
     document: CONTEXT,
-    says: /The premium presentation type, one of (\w+):/,
-    about: `the alternatives of Format, in ${CATALOGUE}`,
-    count: (read) => alternativesOf(read, CATALOGUE, "Format").length,
-  },
-  {
-    document: CONTEXT,
     says: /It is the (\w+) above, and it grows in a diff/,
     about: AMENITIES,
     count: (read) => alternativesOf(read, CATALOGUE, "Amenity").length,

@@ -104,6 +104,22 @@ describe("the searches this phone remembers", () => {
     });
   });
 
+  it("shows the saved filters and restores them when running the search again", async () => {
+    const ran = jest.fn<(terms: Terms) => void>();
+    const filters = {
+      formats: ["Infinity Vision"],
+      accessibleSeating: true,
+      until: "22:00",
+    };
+    await listed([ONE, { ...ONE, ...filters }], ran);
+    await fireEvent.press(
+      screen.getByRole("button", {
+        name: /Infinity Vision.*Accessible seating/,
+      }),
+    );
+    expect(ran).toHaveBeenCalledWith(expect.objectContaining(filters));
+  });
+
   it("names a search kept without a title as your movie, never by the number it is asked by", async () => {
     const untitled = {
       movie: "245569",

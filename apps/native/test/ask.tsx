@@ -3,7 +3,13 @@ import { REFERENCE, type SeatProfile } from "@seatscout/client";
 import type { Term, Terms } from "@seatscout/view-logic";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Ask } from "../src/ask/ask.js";
-import { nearby, type Phone, type Playing, phone } from "./phone.js";
+import {
+  nearby,
+  type Phone,
+  type Playing,
+  phone,
+  type Upstream,
+} from "./phone.js";
 
 export const TODAY = "2026-09-19";
 
@@ -38,10 +44,11 @@ export const asking = async (
     readonly focus?: Term;
     readonly onKeep?: () => void;
     readonly playing?: Playing;
+    readonly script?: Upstream["script"];
     readonly profile?: SeatProfile;
   } = {},
 ): Promise<Asked> => {
-  const carried = phone([], { playing: over.playing });
+  const carried = phone([], { playing: over.playing, script: over.script });
   const found = jest.fn<Found>();
   await render(
     <Ask

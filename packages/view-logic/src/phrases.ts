@@ -88,12 +88,24 @@ export const partyOf = (party: number): string =>
 export const seatOf = (profile: SeatProfile): string =>
   isReference(profile) ? "Reference seat" : "Custom seat";
 
+const theaterCount = (theaters: RecentSearch["theaters"]) =>
+  theaters
+    ? [`${theaters.length} theater${theaters.length === 1 ? "" : "s"}`]
+    : [];
+
 export const saidOf = (search: RecentSearch, today: string): string => {
   const day = whenWordsOf(spanOf(search.dates, today), today);
   return [
     `${search.partySize} seat${search.partySize === 1 ? "" : "s"}`,
     RELATIVE_DAYS.includes(day) ? day.toLowerCase() : day,
     search.area,
+    ...(search.formats ?? []),
+    ...(search.chains ?? []),
+    ...(search.amenities ?? []),
+    ...theaterCount(search.theaters),
+    ...(search.from ? [`From ${timeOf(search.from)}`] : []),
+    ...(search.until ? [`Until ${timeOf(search.until)}`] : []),
+    ...(search.accessibleSeating ? ["Accessible seating"] : []),
   ].join(" · ");
 };
 

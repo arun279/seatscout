@@ -102,6 +102,15 @@ describe("a Query written back into the route's parameters", () => {
     ).toMatchObject({ format: ["IMAX", "Dolby Cinema"] });
   });
 
+  it("preserves punctuation in format names even if the router joins the list", () => {
+    const formats = ["Vision, 100%", "Test %2C"];
+    const { format } = askedIn({ date: "2026-09-19", partySize: 2, formats });
+    expect(pairsOf({ format: String(format) })).toEqual([
+      ["format", "Vision, 100%"],
+      ["format", "Test %2C"],
+    ]);
+  });
+
   it("writes a term named three times as a list of three", () => {
     expect(
       askedIn({

@@ -12,12 +12,10 @@ export {
   type SeatRow,
 } from "./domain/auditorium-map.js";
 export {
-  type Amenity,
   type Catalogue,
-  type Chain,
+  distinctFormats,
   EVERY_AMENITY,
   EVERY_CHAIN,
-  EVERY_FORMAT,
   type Format,
   type Movie,
   narrowed,

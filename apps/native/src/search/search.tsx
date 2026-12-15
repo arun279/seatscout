@@ -12,7 +12,7 @@ import {
   nextStepOf,
   programmeNear,
 } from "@seatscout/view-logic";
-import { type ReactElement, useState, useSyncExternalStore } from "react";
+import { type ReactElement, useMemo, useSyncExternalStore } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Banner } from "../design-system/banner.js";
@@ -121,8 +121,9 @@ export const Search = ({
   onLedger,
 }: SearchProps): ReactElement => {
   const theme = useTheme();
-  const [playing] = useState(() =>
-    programmeNear(seatscout, terms.area, terms.date),
+  const playing = useMemo(
+    () => programmeNear(seatscout, terms.area, terms.date),
+    [seatscout, terms.area, terms.date],
   );
   const programme = useSyncExternalStore(playing.subscribe, playing.snapshot);
   const asked = askedFrom(terms, profile, today);

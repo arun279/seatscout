@@ -27,7 +27,14 @@ import { Search } from "./search.js";
 
 const STILL: Clock = { now: () => NOW, subscribe: () => () => undefined };
 
-const RAN = { movie: "246473", dates: [TODAY], area: "75006", partySize: 2 };
+const RAN = {
+  movie: "246473",
+  dates: [TODAY],
+  area: "75006",
+  partySize: 2,
+  from: "19:00",
+  until: "20:00",
+};
 
 const nothing = () => undefined;
 

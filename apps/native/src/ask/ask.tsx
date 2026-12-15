@@ -137,6 +137,7 @@ export const Ask = ({
         onTyped={setTyped}
         playing={playing}
         profile={profile}
+        seatscout={seatscout}
         today={today}
       />
     </Sheet>

@@ -62,10 +62,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 6,
     justifyContent: "center",
+    maxWidth: "100%",
     minHeight: TOUCH_FLOOR,
     minWidth: TOUCH_FLOOR,
     paddingHorizontal: 15,
   },
+  label: { flexShrink: 1 },
   square: { borderRadius: 12 },
   filter: { borderRadius: 8 },
   tags: {
@@ -126,7 +128,11 @@ const Face = ({ on, text, sub, role, state, onPress }: FaceProps) => {
           ✓
         </Type>
       )}
-      <Type set="sentence" tone={on ? "onChosen" : "silver"}>
+      <Type
+        set="sentence"
+        style={styles.label}
+        tone={on ? "onChosen" : "silver"}
+      >
         {text}
       </Type>
       {sub !== undefined && (

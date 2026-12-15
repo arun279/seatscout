@@ -1,4 +1,4 @@
-export { ASKING, playingStatusOf } from "./ask-phrases.js";
+export { ASKING, formatNote, playingStatusOf } from "./ask-phrases.js";
 export { askedFrom } from "./asked.js";
 export { keyOf } from "./asked.js";
 export { ALSO_IN_THE_LIST } from "./auditorium-phrases.js";
@@ -152,7 +152,7 @@ export type { Term, TitleCardEntry } from "./title-card-terms.js";
 export { TERMS } from "./title-card-terms.js";
 export { titleCardOf } from "./title-card-terms.js";
 export type { Span } from "./when.js";
-export { isPast } from "./when.js";
+export { daysIn, HORIZON, isPast } from "./when.js";
 export type { Kind } from "./when.js";
 export { spanIn } from "./when.js";
 export { spanOf } from "./when.js";

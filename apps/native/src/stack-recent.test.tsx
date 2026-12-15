@@ -61,7 +61,9 @@ describe("Run again on the Prompt a search was run from", () => {
     await act(() => router.back());
 
     expect(
-      await screen.findByRole("button", { name: /, 2 seats · today · 75006$/ }),
+      await screen.findByRole("button", {
+        name: /, 2 seats · today · 75006 · From 7:00p · Until 7:20p$/,
+      }),
     ).toBeOnTheScreen();
   });
 });

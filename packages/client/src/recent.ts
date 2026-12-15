@@ -1,19 +1,41 @@
+import {
+  EVERY_AMENITY,
+  EVERY_CHAIN,
+  type ShowtimeTerms,
+} from "@seatscout/core";
 import { isRecord, type KeyValueStore, type RecentSearch } from "./store.js";
 
 const KEY = "seatscout.recent.v2";
 const ONE_DATE_KEY = "seatscout.recent.v1";
 const KEPT = 5;
 
-const areDates = (value: unknown): value is readonly string[] =>
+const areStrings = (value: unknown): value is readonly string[] =>
   Array.isArray(value) &&
   value.length > 0 &&
-  value.every((date) => typeof date === "string");
+  value.every((item) => typeof item === "string");
+
+const validList = (value: unknown, allowed?: readonly string[]) =>
+  value === undefined ||
+  (areStrings(value) &&
+    value.every((name) => name.trim() && (!allowed || allowed.includes(name))));
+
+const validFilters = (value: Readonly<Record<string, unknown>>) =>
+  validList(value["formats"]) &&
+  validList(value["theaters"]) &&
+  validList(value["chains"], EVERY_CHAIN) &&
+  validList(value["amenities"], EVERY_AMENITY) &&
+  [value["from"], value["until"]].every(
+    (time) => time === undefined || typeof time === "string",
+  ) &&
+  (value["accessibleSeating"] === undefined ||
+    typeof value["accessibleSeating"] === "boolean");
 
 const isSearch = (value: unknown): value is RecentSearch =>
   isRecord(value) &&
   typeof value["movie"] === "string" &&
   ["undefined", "string"].includes(typeof value["title"]) &&
-  areDates(value["dates"]) &&
+  areStrings(value["dates"]) &&
+  validFilters(value) &&
   typeof value["area"] === "string" &&
   typeof value["partySize"] === "number";
 
@@ -30,11 +52,35 @@ const onItsDate = (search: unknown): unknown =>
       }
     : null;
 
-const same = (one: RecentSearch, other: RecentSearch) =>
-  one.movie === other.movie &&
-  one.dates.join() === other.dates.join() &&
-  one.area === other.area &&
-  one.partySize === other.partySize;
+const selected = <Name extends string>(
+  names: readonly Name[] | undefined,
+): names is readonly Name[] => Boolean(names?.length);
+
+export const narrowingOf = ({
+  formats,
+  chains,
+  theaters,
+  amenities,
+  from,
+  until,
+}: ShowtimeTerms): ShowtimeTerms => ({
+  ...(selected(formats) && { formats }),
+  ...(selected(chains) && { chains }),
+  ...(selected(theaters) && { theaters }),
+  ...(selected(amenities) && { amenities }),
+  ...(from && { from }),
+  ...(until && { until }),
+});
+
+export const recentKey = (search: RecentSearch): string =>
+  JSON.stringify([
+    search.movie,
+    search.dates,
+    search.area,
+    search.partySize,
+    search.accessibleSeating === true,
+    narrowingOf(search),
+  ]);
 
 export const openRecentSearches = (
   store: KeyValueStore,
@@ -58,10 +104,13 @@ export const openRecentSearches = (
       dates: search.dates,
       area: search.area,
       partySize: search.partySize,
+      ...(search.accessibleSeating && { accessibleSeating: true }),
+      ...narrowingOf(search),
     };
+    const key = recentKey(asked);
     const history = [
       asked,
-      ...(await remembered()).filter((earlier) => !same(earlier, asked)),
+      ...(await remembered()).filter((earlier) => recentKey(earlier) !== key),
     ].slice(0, KEPT);
     await store.write(KEY, history);
     for (const listener of listeners) listener();

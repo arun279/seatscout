@@ -41,6 +41,22 @@ describe("the store this phone keeps", () => {
     expect(await deviceStore.read("refused")).toBeUndefined();
   });
 
+  it("clears only cached listings and retries a preference write if storage fills up", async () => {
+    await AsyncStorage.setItem("seatscout.catalogue.v1.old", "old");
+    await AsyncStorage.setItem("seatscout.catalogue.v2.day", "day");
+    await AsyncStorage.setItem("seatscout.programme.v1.area", "area");
+    await AsyncStorage.setItem("seatscout.recent.v2", "[]");
+    jest
+      .mocked(AsyncStorage.setItem)
+      .mockRejectedValueOnce(new Error("the disk is full"));
+    await deviceStore.write("seatscout.houseLights.v1", "up");
+    expect((await AsyncStorage.getAllKeys()).toSorted()).toEqual([
+      "seatscout.houseLights.v1",
+      "seatscout.recent.v2",
+    ]);
+    expect(await deviceStore.read("seatscout.houseLights.v1")).toBe("up");
+  });
+
   it("drops a write the storage refuses and keeps answering", async () => {
     await deviceStore.write("held", REMEMBERED);
     jest
