@@ -41,13 +41,25 @@ const windowOf = (from: string | undefined, until: string | undefined) => {
   return until === undefined ? "Any time" : `Until ${timeOf(until)}`;
 };
 
+const filtersOf = (terms: Terms, programme: ProgrammeState) => [
+  ...(terms.formats ?? []),
+  ...(terms.amenities ?? []),
+  ...(terms.chains ?? []),
+  ...(terms.theaters ?? []).map((id) => theaterNamed(programme.theaters, id)),
+];
+
+export const advanceFilters = (
+  terms: Terms,
+  programme: ProgrammeState,
+): string =>
+  [
+    ...filtersOf(terms, programme),
+    ...(terms.from || terms.until ? [windowOf(terms.from, terms.until)] : []),
+    ...(terms.accessibleSeating ? [ASKING.accessible] : []),
+  ].join(" · ");
+
 const narrowingOf = (terms: Terms, programme: ProgrammeState) => {
-  const narrowed = [
-    ...(terms.formats ?? []),
-    ...(terms.amenities ?? []),
-    ...(terms.chains ?? []),
-    ...(terms.theaters ?? []).map((id) => theaterNamed(programme.theaters, id)),
-  ];
+  const narrowed = filtersOf(terms, programme);
   return (narrowed.length > 0 ? narrowed : ["Any theater"]).map(
     (words): TitleCardEntry => ({ term: "narrowing", words }),
   );

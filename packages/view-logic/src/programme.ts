@@ -95,6 +95,20 @@ export const movieOf = (
   return /^\d+$/.test(title) ? title : undefined;
 };
 
+export const matchingFilms = <Film extends Movie>(
+  typed: string,
+  movies: readonly Film[],
+): readonly Film[] => {
+  const query = typed.trim().toLowerCase();
+  return movies.filter(({ title }) => {
+    const name = title.toLowerCase();
+    return (
+      name.includes(query) ||
+      name.replace(/[:.,!?-](?=\s)/g, "").includes(query)
+    );
+  });
+};
+
 export const offeredFor = (
   typed: string,
   movies: readonly Movie[],

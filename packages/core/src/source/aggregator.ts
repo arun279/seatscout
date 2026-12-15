@@ -2,7 +2,7 @@ import type { Fetch } from "../transport.js";
 import { delayAfter, type RetryPolicy } from "./backoff.js";
 import { type BreakerPolicy, circuitBreaker } from "./breaker.js";
 import { catalogueFrom, theatersFrom } from "./catalogue.js";
-import { moviesFrom } from "./movies.js";
+import { datesFrom, moviesFrom, upcomingFrom } from "./movies.js";
 import type { Reading, Source, Unreadable } from "./port.js";
 import { seatsFrom } from "./seat-map.js";
 
@@ -102,6 +102,13 @@ export const openSource = (deps: SourceDependencies): Source => {
       read(
         `/napi/nearbyTheaters?zipCode=${encodeURIComponent(area)}&limit=${THEATERS_ASKED_FOR}`,
         theatersFrom,
+      ),
+    upcoming: () =>
+      read("/napi/mweb/comingSoon?raw=true&page=1&pageSize=250", upcomingFrom),
+    datesFor: (movie, area) =>
+      read(
+        `/napi/movieCalendar/${encodeURIComponent(movie.calendar)}?zip=${encodeURIComponent(area)}`,
+        datesFrom,
       ),
     moviesAt: (theater, date) =>
       read(

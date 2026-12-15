@@ -82,7 +82,7 @@ describe("a SeatScout", () => {
     });
   });
 
-  it("keeps a programme whose every schedule fails from darkening the search that follows", async () => {
+  it("keeps a programme whose every schedule fails from blocking advance tickets or seat searches", async () => {
     const nearby = await composed().seatscout.programme("75006", "2026-09-20");
     if (!nearby.ok) throw new Error("the corpus lost its area");
     const { seatscout } = composed({
@@ -90,6 +90,7 @@ describe("a SeatScout", () => {
         seed: 4,
         standInAuditoriums: true,
         standInTheaters: true,
+        routes: { "/napi/mweb/comingSoon": { status: 200, body: "[]" } },
         sequences: Object.fromEntries(
           nearby.payload.theaters.map((theater) => [
             `/napi/theaterMovieShowtimes/${theater.id}`,
@@ -100,6 +101,7 @@ describe("a SeatScout", () => {
     });
 
     const programme = await seatscout.programme("75006", "2026-09-20");
+    expect((await seatscout.upcoming()).ok).toBe(true);
     const settled = await seatscout.search(TONIGHT).done;
 
     expect(programme.ok && programme.payload.unreached).toHaveLength(25);

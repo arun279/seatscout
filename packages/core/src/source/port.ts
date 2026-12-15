@@ -3,6 +3,7 @@ import type {
   Movie,
   Theater,
   UnbookableReason,
+  UpcomingMovie,
 } from "../domain/catalogue.js";
 import type { Seat } from "./seat-map.js";
 
@@ -27,6 +28,11 @@ export type Reading<Payload> =
 
 export interface Source {
   readonly theatersNear: (area: string) => Promise<Reading<readonly Theater[]>>;
+  readonly upcoming: () => Promise<Reading<readonly UpcomingMovie[]>>;
+  readonly datesFor: (
+    movie: UpcomingMovie,
+    area: string,
+  ) => Promise<Reading<readonly string[]>>;
   readonly moviesAt: (
     theater: string,
     date: string,

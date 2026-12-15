@@ -28,6 +28,7 @@ export {
   type TicketingUrl,
   type UnbookableReason,
   type Unidentified,
+  type UpcomingMovie,
 } from "./domain/catalogue.js";
 export {
   type SeatGroup,

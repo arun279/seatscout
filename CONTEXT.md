@@ -85,6 +85,10 @@ for a date; a Query names it by the identity a listing is asked by, which is wha
 resolves to. The Movies playing near an area on a date, titled, are read once per area
 and date, and that reading is not a Catalogue: it names films and Theaters and no Showtime.
 
+An upcoming Movie can also be found before it appears on that day's schedule. Its calendar
+lists screening dates near an area, including previews. Choosing a date starts the same
+search for Showtimes and Seats as choosing a Movie from the day's schedule.
+
 ## Presentation
 
 A Movie shown in a particular set of Formats at a particular Theater.

@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { fakeUpstream } from "@seatscout/core/testing";
+import { fakeUpstream, type UpstreamScript } from "@seatscout/core/testing";
 
 export const ASKING = "/?area=75006&date=2026-09-20&partySize=2";
 
@@ -17,9 +17,13 @@ const CROSS_ORIGIN = {
   "access-control-allow-headers": "*",
 };
 
-export const answeredByTheCorpus = async (page: Page): Promise<void> => {
+export const answeredByTheCorpus = async (
+  page: Page,
+  routes?: UpstreamScript["routes"],
+): Promise<void> => {
   const upstream = fakeUpstream({
     seed: 4,
+    routes,
     standInAuditoriums: true,
     standInTheaters: true,
   });
