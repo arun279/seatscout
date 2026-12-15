@@ -1,10 +1,7 @@
 import type {
-  Amenity,
   Catalogue,
   Chain,
-  Format,
   MovieId,
-  Presentation,
   Showtime,
   ShowtimeId,
   Theater,
@@ -14,6 +11,7 @@ import type {
   UnbookableReason,
   Unidentified,
 } from "../domain/catalogue.js";
+import { featuresOf, withFormats } from "./formats.js";
 import { carries, decoded, isRecord, type Kind } from "./json.js";
 
 interface UpstreamNamedTheater {
@@ -27,6 +25,7 @@ interface UpstreamAmenity {
 }
 
 interface UpstreamShowtime {
+  readonly filmFormat?: unknown;
   readonly id?: ShowtimeId;
   readonly type?: string;
   readonly dateLocal: string;
@@ -78,7 +77,7 @@ const GROUP_FIELDS: Readonly<Record<"hasReservedSeating" | "movieID", Kind>> = {
 };
 
 const SHOWTIME_FIELDS: Readonly<
-  Record<Exclude<keyof UpstreamShowtime, "id" | "type">, Kind>
+  Record<Exclude<keyof UpstreamShowtime, "id" | "type" | "filmFormat">, Kind>
 > = {
   dateLocal: "string",
   expired: "boolean",
@@ -101,35 +100,6 @@ const CHAINS: ReadonlyMap<string | undefined, Chain> = new Map([
   ["L", "Landmark"],
   ["SMG", "Studio Movie Grill"],
 ]);
-
-const AMENITIES: Readonly<Record<string, Amenity>> = {
-  "Accessibility devices available": "Accessibility Devices",
-  "Closed caption": "Closed Captioning",
-  "Dine-In Delivery to Seat": "Dine-In",
-  "Luxury Lounge Recliners": "Recliners",
-  "Luxury Recliners": "Recliners",
-  "Recliner Seats": "Recliners",
-};
-
-const FORMATS: Readonly<Record<string, Format>> = {
-  "Cinemark XD": "XD",
-  "D-Box": "D-BOX",
-  DFX: "DFX",
-  "Dolby Atmos": "Dolby Atmos",
-  "Dolby Cinema @ AMC": "Dolby Cinema",
-  "HDR By Barco": "HDR by Barco",
-  IMAX: "IMAX",
-  "IMAX with Laser": "IMAX with Laser",
-  "Laser at AMC": "Laser",
-  "Laser Projection": "Laser",
-  "RealD 3D": "3D",
-  SDX: "SDX",
-  ScreenX: "ScreenX",
-  "Sony Digital Cinema": "Sony Digital",
-  "The Big Show": "The Big Show",
-  XD: "XD",
-  "XL at AMC": "XL",
-};
 
 const isAmenity = (value: unknown): value is UpstreamAmenity =>
   carries(value, AMENITY_FIELDS);
@@ -185,22 +155,6 @@ const theaterOf = (upstream: UpstreamNamedTheater): Theater => {
   return chain === undefined ? named : { ...named, chain };
 };
 
-const labelled = <Named extends string>(
-  labels: readonly UpstreamAmenity[],
-  known: Readonly<Record<string, Named>>,
-): readonly Named[] =>
-  labels.flatMap((label) => known[label.name] ?? []).sort();
-
-const presentationOf = (
-  theater: UpstreamNamedTheater,
-  group: UpstreamAmenityGroup,
-): Presentation => ({
-  movie: group.movieID,
-  theater: theaterOf(theater),
-  formats: labelled(group.amenities, FORMATS),
-  amenities: labelled(group.amenities, AMENITIES),
-});
-
 const notBookable = (
   group: UpstreamAmenityGroup,
   row: UpstreamShowtime,
@@ -215,11 +169,15 @@ const notBookable = (
 const listingsOf = (theater: UpstreamTheater): readonly Listing[] =>
   theater.variants.flatMap((variant) =>
     variant.amenityGroups.flatMap((group) => {
-      const presentation = presentationOf(theater, group);
+      const presentation = {
+        movie: group.movieID,
+        theater: theaterOf(theater),
+        ...featuresOf(group.amenities),
+      };
       return group.showtimes.map((row) => {
         const listed = {
           startsAt: row.dateLocal,
-          presentation,
+          presentation: withFormats(presentation, row.filmFormat),
           ticketing: row.ticketingJumpPageURL,
         };
         return {

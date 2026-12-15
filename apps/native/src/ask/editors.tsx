@@ -1,7 +1,7 @@
 import {
   EVERY_AMENITY,
   EVERY_CHAIN,
-  EVERY_FORMAT,
+  type SeatScout,
   type SeatProfile,
 } from "@seatscout/client";
 import type {
@@ -21,10 +21,12 @@ import { Stepper } from "../design-system/stepper.js";
 import { Toggle } from "../design-system/toggle.js";
 import { Type } from "../design-system/type.js";
 import { Film } from "./film.js";
+import { Formats } from "./formats.js";
 import { Profile } from "./profile.js";
 import { When, Window } from "./when.js";
 
 export interface EditorProps {
+  readonly seatscout: SeatScout;
   readonly draft: Terms;
   readonly today: string;
   readonly area: string | undefined;
@@ -46,7 +48,6 @@ const named = <Named extends string>(
   every: readonly Named[],
 ): readonly Chip<Named>[] => every.map((value) => ({ value, text: value }));
 
-const FORMATS = named(EVERY_FORMAT);
 const AMENITIES = named(EVERY_AMENITY);
 const CHAINS = named(EVERY_CHAIN);
 
@@ -131,43 +132,64 @@ const Seats = ({ draft, onChange }: EditorProps) => (
   </>
 );
 
-const Narrowing = ({ draft, playing, onChange }: EditorProps) => (
-  <>
-    <Section label={ASKING.format}>
-      <Chips
-        chips={FORMATS}
-        chosen={draft.formats}
+const theaterChoices = (
+  { theaters }: ProgrammeState,
+  chosen: Terms["theaters"],
+) => {
+  const known = new Map(theaters.map(({ id, name }) => [id, name]));
+  for (const id of chosen ?? []) if (!known.has(id)) known.set(id, id);
+  return [...known].map(([value, text]) => ({ value, text }));
+};
+
+const Narrowing = ({
+  draft,
+  playing,
+  seatscout,
+  today,
+  onChange,
+}: EditorProps) => {
+  const theaters = theaterChoices(playing, draft.theaters);
+  return (
+    <>
+      <Formats
+        key={JSON.stringify([
+          draft.movie,
+          draft.area,
+          draft.date,
+          draft.when,
+          today,
+        ])}
+        draft={draft}
+        seatscout={seatscout}
+        today={today}
         onChosen={(formats) => onChange({ formats })}
       />
-    </Section>
-    <Section label={ASKING.comfort}>
-      <Chips
-        chips={AMENITIES}
-        chosen={draft.amenities}
-        onChosen={(amenities) => onChange({ amenities })}
-      />
-    </Section>
-    <Section label={ASKING.chain}>
-      <Chips
-        chips={CHAINS}
-        chosen={draft.chains}
-        onChosen={(chains) => onChange({ chains })}
-      />
-    </Section>
-    {playing.theaters.length > 0 && (
-      <Section label={ASKING.theater}>
+      <Section label={ASKING.comfort}>
         <Chips
-          chips={playing.theaters.map(({ id, name }) => ({
-            value: id,
-            text: name,
-          }))}
-          chosen={draft.theaters}
-          onChosen={(theaters) => onChange({ theaters })}
+          chips={AMENITIES}
+          chosen={draft.amenities}
+          onChosen={(amenities) => onChange({ amenities })}
         />
       </Section>
-    )}
-  </>
-);
+      <Section label={ASKING.chain}>
+        <Chips
+          chips={CHAINS}
+          chosen={draft.chains}
+          onChosen={(chains) => onChange({ chains })}
+        />
+      </Section>
+      {theaters.length > 0 && (
+        <Section label={ASKING.theater}>
+          <Chips
+            chips={theaters}
+            chosen={draft.theaters}
+            onChosen={(theaters) => onChange({ theaters })}
+          />
+        </Section>
+      )}
+    </>
+  );
+};
 
 const Sitting = ({ profile, onProfile, onHolding }: EditorProps) => (
   <Profile onChange={onProfile} onHolding={onHolding} profile={profile} />

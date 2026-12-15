@@ -1,4 +1,4 @@
-import type { RecentSearch } from "@seatscout/client";
+import { type RecentSearch, recentKey } from "@seatscout/client";
 import {
   carriedTitleOf,
   isPast,
@@ -89,7 +89,7 @@ const Offered = ({ remembered, today, onRun }: RecentProps) => {
 
   return offered.map((search, at) => (
     <Row
-      key={`${search.movie}|${search.dates.join()}|${search.area}|${search.partySize}`}
+      key={recentKey(search)}
       last={at === offered.length - 1}
       onRun={onRun}
       search={search}

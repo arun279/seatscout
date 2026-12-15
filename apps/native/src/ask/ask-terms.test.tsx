@@ -1,4 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
+import { termsOf } from "@seatscout/view-logic";
 import { REFERENCE } from "@seatscout/client";
 import { cleanup, fireEvent, screen } from "@testing-library/react-native";
 import { asking, PLAYING, submit, WHOLE } from "../../test/ask.js";
@@ -12,7 +13,12 @@ const handedOut = (found: Awaited<ReturnType<typeof asking>>["found"]) =>
 
 describe("the narrowing terms the Ask sheet carries", () => {
   it("hands out every Format, Comfort and Chain chip pressed, in the order each set lists them", async () => {
-    const { found } = await asking({ focus: "narrowing", terms: WHOLE });
+    const { found } = await asking({
+      focus: "narrowing",
+      terms: { ...WHOLE, movie: "245893", date: "2026-09-20" },
+      script: {},
+    });
+    await screen.findByRole("button", { name: "IMAX" });
 
     await press("IMAX");
     await press("Dolby Cinema");
@@ -25,6 +31,48 @@ describe("the narrowing terms the Ask sheet carries", () => {
       amenities: ["Recliners"],
       chains: ["AMC"],
     });
+  });
+
+  it("waits for a tap before loading a range longer than the default week", async () => {
+    const { reads } = await asking({
+      focus: "narrowing",
+      terms: termsOf({ ...WHOLE, date: "2026-09-19..2026-09-30" }, WHOLE.date),
+      playing: PLAYING,
+    });
+    expect(
+      screen.getByRole("button", { name: "Load formats for 12 days" }),
+    ).toBeOnTheScreen();
+    expect(reads).toEqual([]);
+  });
+
+  it("can retry a format lookup without losing the chips already selected", async () => {
+    const { found } = await asking({
+      focus: "narrowing",
+      terms: { ...WHOLE, movie: "245893", date: "2026-09-20", formats: ["XD"] },
+      script: {
+        sequences: {
+          "/napi/theaterShowtimeGroupings/245893/2026-09-20": [503, 503, 503],
+        },
+      },
+    });
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Retry formats" }),
+    );
+    await fireEvent.press(await screen.findByRole("button", { name: "IMAX" }));
+    await submit();
+    expect(handedOut(found)?.formats).toEqual(["IMAX", "XD"]);
+  });
+
+  it("lets a moviegoer remove a previous selection when the listing cannot be reached", async () => {
+    const { found } = await asking({
+      focus: "narrowing",
+      terms: { ...WHOLE, formats: ["Infinity Vision"] },
+    });
+    await screen.findByRole("button", { name: "Retry formats" });
+    expect(screen.queryByRole("button", { name: "IMAX" })).toBeNull();
+    await press("Infinity Vision");
+    await submit();
+    expect(handedOut(found)).toEqual(WHOLE);
   });
 
   it("shows the chips the query already holds as chosen, and lets one be taken out", async () => {
@@ -58,6 +106,17 @@ describe("the narrowing terms the Ask sheet carries", () => {
     await submit();
 
     expect(handedOut(found)?.theaters).toEqual(["aacbt"]);
+  });
+
+  it("can remove a theater outside the new area", async () => {
+    const { found } = await asking({
+      focus: "narrowing",
+      terms: termsOf({ ...WHOLE, theaters: ["aaxju"] }, WHOLE.date),
+      playing: PLAYING,
+    });
+    await press("aaxju");
+    await submit();
+    expect(handedOut(found)).toEqual(WHOLE);
   });
 
   it("offers no Theater until the area's Theaters are read", async () => {

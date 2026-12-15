@@ -80,7 +80,9 @@ listing is narrowed to its own date at those times.
 **A remembered search keeps its days.** It keeps them as the address writes them, so the days
 picked, a range and any day all run again as they were asked. The history moves from
 `seatscout.recent.v1` to `seatscout.recent.v2`, and a history kept under the first is read into
-the second, each search on its own date.
+the second, each search on its own date. New entries also remember the time window,
+theater, chain, format, comfort and accessible seating choices. Entries with different
+filters stay separate. A repeat search uses the current Seat Profile.
 
 ## Consequences
 

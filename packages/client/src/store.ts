@@ -1,4 +1,4 @@
-import type { Catalogue, SeatProfile } from "@seatscout/core";
+import type { Catalogue, SeatProfile, ShowtimeTerms } from "@seatscout/core";
 import type { Programme } from "./programme.js";
 
 export interface CachedCatalogue {
@@ -11,7 +11,8 @@ export interface CachedProgramme {
   readonly programme: Programme;
 }
 
-export interface RecentSearch {
+export interface RecentSearch extends ShowtimeTerms {
+  readonly accessibleSeating?: boolean;
   readonly movie: string;
   readonly title?: string | undefined;
   readonly dates: readonly string[];

@@ -56,6 +56,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   format: {
+    maxWidth: "100%",
     borderRadius: 4,
     borderWidth: 1,
     paddingHorizontal: 5,

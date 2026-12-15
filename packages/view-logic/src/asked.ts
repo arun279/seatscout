@@ -1,20 +1,10 @@
-import type { SearchTerms, SeatProfile } from "@seatscout/client";
+import {
+  narrowingOf,
+  type SearchTerms,
+  type SeatProfile,
+} from "@seatscout/client";
 import type { Terms } from "./terms.js";
 import { daysIn } from "./when.js";
-
-type Narrowing = Pick<
-  Terms,
-  "chains" | "theaters" | "formats" | "amenities" | "from" | "until"
->;
-
-const narrowingOf = (terms: Terms): Narrowing => ({
-  ...(terms.chains && { chains: terms.chains }),
-  ...(terms.theaters && { theaters: terms.theaters }),
-  ...(terms.formats && { formats: terms.formats }),
-  ...(terms.amenities && { amenities: terms.amenities }),
-  ...(terms.from && { from: terms.from }),
-  ...(terms.until && { until: terms.until }),
-});
 
 export const askedFrom = (
   terms: Terms,

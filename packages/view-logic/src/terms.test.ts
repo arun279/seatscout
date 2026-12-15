@@ -115,12 +115,14 @@ describe("the query terms an address carries", () => {
     });
   });
 
-  it("keeps only what the closed sets hold, a clock in the form a window is asked by, and accessible seating only when it is asked for", () => {
+  it("keeps new format names once, while rejecting invalid chains, amenities and times", () => {
     expect(
       termsFrom(
         [
           ["chain", "Regal"],
+          ["format", " IMAX 70mm "],
           ["format", "IMAX 70mm"],
+          ["format", "  "],
           ["amenity", "Popcorn"],
           ["from", "7pm"],
           ["until", "25:00"],
@@ -128,7 +130,7 @@ describe("the query terms an address carries", () => {
         ],
         TODAY,
       ),
-    ).toEqual({ date: TODAY, partySize: 2 });
+    ).toEqual({ date: TODAY, partySize: 2, formats: ["IMAX 70mm"] });
     expect(
       termsFrom(
         [

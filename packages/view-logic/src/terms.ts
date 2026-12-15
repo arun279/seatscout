@@ -1,17 +1,15 @@
 import {
-  type Amenity,
-  type Chain,
+  distinctFormats,
   EVERY_AMENITY,
   EVERY_CHAIN,
-  EVERY_FORMAT,
-  type Format,
+  type ShowtimeTerms,
   type TheaterId,
 } from "@seatscout/client";
 import { spanOf, valuesOf, type When, whenValuesOf } from "./when.js";
 
 export type Parameter = [name: string, value: string];
 
-export interface Terms {
+export interface Terms extends ShowtimeTerms {
   readonly movie?: string;
   readonly title?: string;
   readonly date: string;
@@ -19,12 +17,6 @@ export interface Terms {
   readonly area?: string;
   readonly partySize: number;
   readonly accessibleSeating?: boolean;
-  readonly chains?: readonly Chain[];
-  readonly theaters?: readonly TheaterId[];
-  readonly formats?: readonly Format[];
-  readonly amenities?: readonly Amenity[];
-  readonly from?: string;
-  readonly until?: string;
 }
 
 export interface RawTerms {
@@ -98,7 +90,9 @@ const identityOf = (raw: RawTerms, today: string) => {
 const askedFor = (raw: RawTerms) => {
   const chains = namedIn(raw.chains, EVERY_CHAIN);
   const theaters = anyOf((raw.theaters ?? []).map(given).filter(isTheaterId));
-  const formats = namedIn(raw.formats, EVERY_FORMAT);
+  const formats = anyOf(
+    distinctFormats((raw.formats ?? []).map(given).filter(Boolean)),
+  );
   const amenities = namedIn(raw.amenities, EVERY_AMENITY);
   return {
     ...(chains && { chains }),

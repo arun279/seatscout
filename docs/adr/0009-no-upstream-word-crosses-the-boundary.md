@@ -88,21 +88,16 @@ the translation reads and `SEAT_FIELDS` gives each of them a type, keyed by
 
 ### The catalogue
 
-**`Format` is a closed set, and an unrecognised label leaves a screening standard.** The
-aggregator names a premium presentation in free text among a screening's amenities, several
-names to a screening, and there is a structured format field beside them that carries four
-values across the whole corpus against the labels' forty five, so the labels are what the
-adapter reads. It maps the ones it recognises onto Formats and drops the rest, which leaves a
-screening standard rather than inventing a Format from a name nobody has classified. That is
-the fail-closed rule Availability follows, applied where the vocabulary is open: the cost of
-failing closed on a label would be dropping a whole screening for a word, and the cost of
-inventing one would be a Format nobody can define. The table covers the labels the
-catalogue's own two answers carry.
+**Format names come from the listing.** A new name can describe a screening without
+changing how we judge seat availability. The adapter reads each Showtime’s format names
+and supplements them with screening labels. For example, a screening can carry Infinity
+Vision on the Showtime and Cinemark XD in the shared details. The adapter keeps both,
+folds familiar aliases such as Cinemark XD into XD and removes duplicates.
 
-`Amenity` is the same rule over the same labels, so no label yields both and one nobody has
-classified yields neither. A theater record carries its own list of what the venue offers;
-those describe an address rather than a screening, the listing route names them without the
-code the other two routes give them, and the adapter reads none of them.
+The shared details also contain comfort, language, seating and ticket restrictions.
+The adapter separates recognised services and excludes known non-format details.
+An unfamiliar screening label can therefore appear in the picker before we know
+whether it describes a new service. Venue details never supply screening formats.
 
 **`Chain` is a closed set and no name in it is one this project invented.** The listing names
 a Theater's chain by a code and never by a name, which is what an earlier phase read as

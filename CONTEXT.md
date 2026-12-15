@@ -19,8 +19,7 @@ reachable through several Sources.
 
 The set of them is closed and every member is spelled the way the Source spells it, so no
 name here is one this application invented and a test holds each one to an answer that states
-it. A Theater whose Chain the set does not hold carries none, which is the rule Format follows
-and for the same reason.
+it. A Theater whose Chain the set does not hold carries none.
 
 Naming a Chain and covering it are different things. A Theater with no Chain is listed, ranked
 and handed off like any other; the one thing nobody can do is ask for it by Chain, and that is
@@ -114,27 +113,20 @@ unbookable costs no request to find out.
 
 ## Format
 
-The premium presentation type, one of fifteen: IMAX, IMAX with Laser, Dolby Cinema, Dolby
-Atmos, D-BOX, ScreenX, XD, XL, SDX, DFX, Laser, HDR by Barco, Sony Digital, The Big Show and
-3D. Absent for a standard screening.
-
-The set of them is closed, and a premium name outside it is not a Format. A screening
-labelled with one the application does not know reads as standard rather than as a Format
-invented from the label, which is the rule Availability follows for the same reason.
-
-**Not an Amenity.** Format describes how the film is projected and mixed.
+A label for the way a film is presented, such as IMAX, Infinity Vision or motion seating.
+A Showtime can have several Formats. The picker offers the Formats listed for the Movie
+in the chosen area across all the requested days. A selected Format stays visible even
+if the listing changes, so the moviegoer can remove it. The picker marks Formats for
+which no seat map can be checked. For a span longer than the default week, the
+moviegoer can request the full list before starting a search.
 
 ## Amenity
 
 What a Showtime or an Auditorium offers that is neither a Format nor a reason it can be booked
 at all: recliner seats, dine-in service, closed captioning, accessibility devices.
 
-The set of them is closed, for Format's reason and in Format's words: a label outside it is
-not an Amenity, and a screening labelled with one the application does not know carries no
-Amenity rather than one invented from the label. Both are read from the same labels the
-Source puts on a screening, and no label yields both. It is the four above, and it grows in a
-diff: the Source labels other comfort and service nobody here has named, and naming one is a
-reviewed line rather than a change of rule.
+The set groups service labels under familiar names across Chains.
+It is the four above, and it grows in a diff when a new service is recognised.
 
 Reserved seating is labelled and is deliberately not among them. It is the predicate that
 decides whether a Showtime is bookable at all, so every Showtime a search can offer already

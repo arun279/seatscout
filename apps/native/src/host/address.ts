@@ -22,7 +22,10 @@ const valuesOf = (name: string, value: string) =>
   LISTS.includes(name) ? value.split(",") : [value];
 
 const paired = (name: string, value: string): [string, string][] =>
-  valuesOf(name, value).map((one) => [name, one]);
+  valuesOf(name, value).map((one) => [
+    name,
+    name === "format" ? one.replaceAll("%2C", ",").replaceAll("%25", "%") : one,
+  ]);
 
 export const pairsOf = (given: Given): readonly [string, string][] =>
   Object.entries(given).flatMap(([name, value]) =>
@@ -35,7 +38,11 @@ export const askedIn = (
   terms: Terms,
 ): Readonly<Record<string, string | string[]>> => {
   const asked: Record<string, string | string[]> = {};
-  for (const [name, value] of parametersOf(terms)) {
+  for (const [name, raw] of parametersOf(terms)) {
+    const value =
+      name === "format"
+        ? raw.replaceAll("%", "%25").replaceAll(",", "%2C")
+        : raw;
     const held = asked[name];
     if (held === undefined) asked[name] = value;
     else asked[name] = Array.isArray(held) ? [...held, value] : [held, value];

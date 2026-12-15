@@ -1,10 +1,8 @@
 export {
-  type Amenity,
   type AuditoriumMap,
-  type Chain,
+  distinctFormats,
   EVERY_AMENITY,
   EVERY_CHAIN,
-  EVERY_FORMAT,
   type Format,
   type Movie,
   nearestInRow,
@@ -13,14 +11,17 @@ export {
   REFERENCE,
   type SeatProfile,
   type SeatRow,
+  type ShowtimeTerms,
   type Theater,
   type TheaterId,
   type TicketingUrl,
 } from "@seatscout/core";
 export type { Auditorium, PlacedGroup } from "./auditorium.js";
 export type { Day } from "./days.js";
+export type { ListedFormats } from "./formats.js";
 export { SOURCE_LIMITS } from "./limits.js";
 export { isReference } from "./profile.js";
+export { narrowingOf, recentKey } from "./recent.js";
 export type { Programme } from "./programme.js";
 export type { SeatGroupResult } from "./ranking.js";
 export type {

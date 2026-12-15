@@ -47,7 +47,7 @@ export const useSession = (
       holding.holders -= 1;
       if (holding.holders === 0) live.delete(holding.key);
     };
-  });
+  }, [holding]);
 
   return holding.session;
 };

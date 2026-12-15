@@ -59,6 +59,50 @@ describe("a SeatScout", () => {
     );
   });
 
+  it("shares the full listing between format discovery and a concurrent filtered search", async () => {
+    const { seatscout, listingsRead } = composed();
+    const formats = seatscout.formats(TONIGHT);
+    const search = seatscout.search({ ...TONIGHT, formats: ["IMAX"] });
+    const names = (await formats).names;
+    expect(names).toContain("Dolby Cinema");
+    expect(names).toContain("IMAX");
+    expect((await search.done).coverage.candidates).toBe(18);
+    expect(listingsRead()).toBe(1);
+  });
+
+  it("keeps formats from reachable dates and retries only the missing listing without reading seats", async () => {
+    const { seatscout, asked } = composed({}, { [LISTING]: [503, 503, 503] });
+    const query = { ...TONIGHT, dates: ["2026-09-19", ...ON_THE_DATE] };
+    const partial = await seatscout.formats(query);
+    expect(partial.status).toBe("partial");
+    expect(partial.names).toContain("XD");
+    expect(asked()).toBe(4);
+    const listed = await seatscout.formats(query);
+    expect(listed.status).toBe("complete");
+    expect(listed.names).toContain("IMAX");
+    expect(asked()).toBe(5);
+  });
+
+  it("stops reading dates when the format sheet closes", async () => {
+    const { seatscout, asked } = composed();
+    const controller = new AbortController();
+    const pending = seatscout.formats(
+      { ...TONIGHT, dates: [...ON_THE_DATE, "2026-09-19"] },
+      controller.signal,
+    );
+    controller.abort();
+    await pending;
+    expect(asked()).toBe(1);
+  });
+
+  it("reports the cooldown to the format picker and skips requests during it", async () => {
+    const { seatscout, asked } = composed({}, { [LISTING]: [403] });
+    const refused = await seatscout.formats(TONIGHT);
+    expect(refused.refusedUntil).toBe(AT + SOURCE_LIMITS.refusalCooldownMs);
+    expect(await seatscout.formats(TONIGHT)).toEqual(refused);
+    expect(asked()).toBe(1);
+  });
+
   it("holds the listing on the device it was given, so a second search reads the Source once", async () => {
     const { seatscout, listingsRead } = composed();
 

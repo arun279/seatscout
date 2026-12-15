@@ -1,3 +1,5 @@
+import type { ListedFormats } from "@seatscout/client";
+import { timeOf } from "./phrases.js";
 import type { ProgrammeState } from "./programme.js";
 import type { Term } from "./title-card-terms.js";
 import type { Kind, Span } from "./when.js";
@@ -108,5 +110,32 @@ export const playingStatusOf = (
             `${countOf(programme.movies.length, "film")} playing near ${area} ${whenOf(span.date, today)}${nearestOf(span, today)}`,
           );
     }
+  }
+};
+
+export const formatNote = (
+  status: ListedFormats["status"] | "missing" | "loading" | "empty" | "idle",
+  until: string | undefined,
+  unavailable: readonly string[],
+): string | undefined => {
+  if (until)
+    return `Format checks are paused. Try again after ${timeOf(until)}.`;
+  switch (status) {
+    case "idle":
+      return undefined;
+    case "missing":
+      return "Choose a movie and area to see formats.";
+    case "loading":
+      return "Loading formats…";
+    case "partial":
+      return "Some dates couldn’t be checked.";
+    case "unreachable":
+      return "Couldn’t load formats.";
+    case "empty":
+      return "No formats listed for these dates.";
+    case "complete":
+      return unavailable.length
+        ? `No seat maps to check for ${unavailable.join(", ")}.`
+        : undefined;
   }
 };

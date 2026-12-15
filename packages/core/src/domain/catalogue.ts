@@ -27,22 +27,10 @@ export type Chain =
   | "Landmark"
   | "Studio Movie Grill";
 
-export type Format =
-  | "3D"
-  | "D-BOX"
-  | "DFX"
-  | "Dolby Atmos"
-  | "Dolby Cinema"
-  | "HDR by Barco"
-  | "IMAX"
-  | "IMAX with Laser"
-  | "Laser"
-  | "SDX"
-  | "ScreenX"
-  | "Sony Digital"
-  | "The Big Show"
-  | "XD"
-  | "XL";
+export type Format = string;
+
+export const distinctFormats = (names: readonly Format[]): readonly Format[] =>
+  [...new Map(names.map((name) => [name.toLowerCase(), name])).values()].sort();
 
 export const EVERY_AMENITY = [
   "Accessibility Devices",
@@ -61,24 +49,6 @@ export const EVERY_CHAIN = [
   "Hooky Entertainment",
   "Landmark",
   "Studio Movie Grill",
-] as const;
-
-export const EVERY_FORMAT = [
-  "3D",
-  "D-BOX",
-  "DFX",
-  "Dolby Atmos",
-  "Dolby Cinema",
-  "HDR by Barco",
-  "IMAX",
-  "IMAX with Laser",
-  "Laser",
-  "SDX",
-  "ScreenX",
-  "Sony Digital",
-  "The Big Show",
-  "XD",
-  "XL",
 ] as const;
 
 export interface Theater {
@@ -147,7 +117,9 @@ const admits =
     satisfied(terms.theaters, (id) => id === presentation.theater.id) &&
     satisfied(terms.chains, (chain) => chain === presentation.theater.chain) &&
     satisfied(terms.formats, (format) =>
-      presentation.formats.includes(format),
+      presentation.formats.some(
+        (name) => name.toLowerCase() === format.toLowerCase(),
+      ),
     ) &&
     satisfied(terms.amenities, (amenity) =>
       presentation.amenities.includes(amenity),
